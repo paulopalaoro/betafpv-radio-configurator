@@ -1,0 +1,18 @@
+{
+  "name": "BETAFPV Radio Web Configurator",
+  "short_name": "BETAFPV Radio",
+  "description": "Web Serial configurator for BETAFPV radio transmitters",
+  "start_url": "./webserial-radio.html",
+  "display": "standalone",
+  "background_color": "#383a39",
+  "theme_color": "#1da8e2",
+  "orientation": "landscape-primary",
+  "icons": [
+    {
+      "src": "./assets/bt_logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

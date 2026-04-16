@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BETAFPV Radio Web</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1da8e2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BETAFPV Radio">
+  <link rel="apple-touch-icon" href="./assets/bt_logo.png">
+  <style>
+    :root{--accent:#1da8e2;--bg:#383a39;--bg2:#2f3130;--panel:#404241;--text:#fff}
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif} body{overflow-y:auto;overflow-x:hidden}
+    button,input,select,textarea{font:inherit}
+    .app{min-height:100vh;display:grid;grid-template-rows:100px 1fr}
+    .header{display:flex;align-items:center;gap:16px;padding:0 22px;background-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.15));border-bottom:1px solid rgba(255,255,255,.08)}
+    .logo{display:flex;align-items:center;gap:14px;min-width:360px}.logo img{height:60px}.title{font-size:18px;font-weight:700}.sub{font-size:12px;color:#d4d4d4}
+    .controls{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.controls select,.controls input,textarea{border:1px solid rgba(255,255,255,.16);background:#f5f5f5;color:#111;border-radius:2px}.controls select,.controls input{height:30px;padding:0 8px}
+    .warnlink{color:#ffcf5f;font-weight:700;font-size:12px;text-decoration:none}.chip{width:72px;height:72px;border-radius:50%;border:none;color:#fff;font-weight:700;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff736e,#ef190f 68%)}.chip.connected{background:radial-gradient(circle at 35% 30%,#2be1ff,#0aa3ce 68%)}.copy{width:90px;text-align:center;font-size:13px}
+    .work{display:grid;grid-template-columns:210px 1fr;min-height:0}.side{border-right:4px solid var(--accent);background:var(--bg2);padding-top:4px}
+    .nav{display:block;width:100%;border:none;background:transparent;color:#d7d7d7;text-align:left;padding:9px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}.nav:hover{background:rgba(128,128,128,.5);color:#fff}.nav.active{background:var(--accent);color:#000}
+    .scroll{overflow-y:auto;overflow-x:hidden;padding:0 0 18px}.page{display:none;padding:0 18px 18px}.page.active{display:block}
+    .section{height:30px;line-height:24px;font-size:20px;font-weight:300;border-bottom:1px solid var(--accent);margin:16px 0 15px}.boxtitle{width:100%;background:var(--accent);color:#fff;font-weight:700;padding:6px 10px;margin-top:20px}
+    .grid2,.mix,.joy,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mix{align-items:start;background:var(--panel);border:1px solid #555957;padding:12px}.joy{grid-template-columns:1.1fr .9fr}
+    .panel,.card{background:var(--panel);border:1px solid #555957;padding:10px 12px}.panel table,.mix-table{width:100%;border-collapse:collapse}.panel th,.panel td{border-bottom:1px solid #6b6f6c;padding:8px 6px;text-align:left}.panel select,.panel input[type=number],.mix-table select,.mix-table input[type=number],textarea{width:100%;min-height:30px;padding:0 8px}
+    .row{display:flex;align-items:center;gap:10px}.switch{position:relative;display:inline-block;width:66px;height:26px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;background:#dedede;border-radius:18px}.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s ease}.switch input:checked+.slider{background:#8be6ff}.switch input:checked+.slider:before{transform:translateX(40px)}
+    .status{color:#10c2f3;font-size:13px;margin-top:6px}.bars{padding-top:8px}.bars ul{list-style:none;margin:0 0 9px;padding:0;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center}.name{text-align:right;font-weight:700}.meter{position:relative;height:28px;background:#e7e7e7;border:1px solid #9a9a9a;overflow:hidden}.fill{position:absolute;inset:0 auto 0 0;width:50%}.val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#111;font-weight:700}
+    .mix-table th{background:var(--accent);color:#fff;font-weight:700;padding:5px 8px;text-align:left;border-right:1px solid rgba(255,255,255,.3)}.mix-table td{padding:5px;border-bottom:1px solid #6b6f6c}.mix-table input[type=checkbox]{width:20px;height:20px}
+    .toolbar{margin-top:10px;display:flex;justify-content:flex-end;gap:10px}.btn{border:1px solid #d5aa1f;background:var(--accent);color:#000;font-weight:700;padding:8px 16px;cursor:pointer}.btn.secondary{background:#d9d9d9}
+    .action-status{margin-top:8px;font-size:13px;color:#d8dde0}
+    .action-status.saving{color:#ffcf5f}
+    .action-status.success{color:#7cfca0}
+    .action-status.warn{color:#ffb86b}
+    .action-status.error{color:#ff7f7f}
+    .bindbox,.uidbox{display:none;width:100%;background:#393b3a;border-top:1px solid #6b6f6c;padding:10px 12px}
+    .uidbox{background:#3e4242}
+    .bindrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .bindrow input[type="text"]{min-width:280px;max-width:420px}
+    .uidlabel{font-size:13px;color:#fff}
+    .uidcmd{width:min(100%,520px)!important}
+    .support{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:5px 10px;background:rgba(255,255,255,.08)}.dot{width:8px;height:8px;border-radius:50%;background:#ffc548}.support.connected .dot{background:#5cc06d}.support.error .dot{background:#ff5b57}
+    .sticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}.stick{background:#333534;border:1px solid #606461;aspect-ratio:1;position:relative}.stick:before,.stick:after{content:"";position:absolute;background:rgba(255,255,255,.12)}.stick:before{top:50%;left:0;right:0;height:1px}.stick:after{left:50%;top:0;bottom:0;width:1px}.knob{position:absolute;width:18px;height:18px;border-radius:50%;background:#10c2f3;border:2px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%}
+    .metric{background:#474948;border:1px solid #626664;padding:10px 12px}.metric strong{display:block;font-size:24px;margin-top:6px}.serial-log{min-height:260px;max-height:46vh;overflow:auto;background:#121313;border:1px solid #545854;padding:10px;font-family:Consolas,"Courier New",monospace;font-size:12px;white-space:pre-wrap} textarea{min-height:120px;background:#181919;color:#fff;border:1px solid #5e625f;padding:10px}
+    @media (max-width:1100px){.work,.grid2,.mix,.joy,.sticks,.metrics{grid-template-columns:1fr}body{overflow:auto}.app{grid-template-rows:auto 1fr}.header{padding:16px;flex-direction:column;align-items:flex-start}.logo{min-width:0}.controls{margin-left:0}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo"><img src="./assets/bt_logo.png" alt="BETAFPV"><div><div class="title">BETAFPV Radio Web</div><div class="sub">Web Serial layout based on the official setup screen</div></div></div>
+      <div class="controls">
+        <select id="baudRate"><option value="115200" selected>115200</option><option value="57600">57600</option><option value="38400">38400</option><option value="19200">19200</option><option value="9600">9600</option></select>
+        <button id="requestPortButton" class="btn secondary" type="button">Select COM</button>
+        <div><div id="portState">No COM selected</div><a class="warnlink" href="#serial" data-tab-target="serial">Unable to find serial port?</a></div>
+        <button id="connectChip" class="chip" type="button">Link</button>
+        <div class="copy" id="connectionState">Disconnected</div>
+      </div>
+    </header>
+    <div class="work">
+      <aside class="side">
+        <button class="nav active" data-tab="setup">Setup</button>
+        <button class="nav" data-tab="joystick">Joystick</button>
+        <button class="nav" data-tab="serial">Serial Monitor</button>
+      </aside>
+      <div class="scroll">
+        <section class="page active" data-page="setup">
+          <div class="section">Setup</div>
+          <div class="grid2">
+            <div class="panel"><table>
+              <tr><th colspan="2">IR System Protocol</th></tr>
+              <tr><td colspan="2"><div class="row"><label class="switch"><input id="internalRadioSwitch" type="checkbox"><span class="slider"></span></label><span>Internal RF module</span></div></td></tr>
+              <tr><td style="width:34%"><select id="internalProtocol"><option>ELRS3 2.4G</option><option>Frsky D8</option><option>Frsky D16 FCC</option><option>Frsky D16 LBT</option></select></td><td>Internal RF system radio link protocol</td></tr>
+              <tr><td colspan="2"><div class="row"><label class="switch"><input type="checkbox"><span class="slider"></span></label><span>External RF module</span></div></td></tr>
+              <tr><td><select><option>CRSF</option></select></td><td>External RF module serial port protocol</td></tr>
+            </table></div>
+            <div class="panel"><table>
+              <tr><th colspan="2">ER System Protocol</th></tr>
+              <tr><td colspan="2"><div class="status" id="elrsStatus">Waiting for live channel frames from the radio.</div></td></tr>
+              <tr><td style="width:30%"><select><option>10mw</option><option>25mw</option><option>50mw</option><option selected>100mw</option><option>250mw</option></select></td><td>Power</td></tr>
+              <tr><td><select><option>FLRC_500HZ</option><option selected>LORA_250HZ</option><option>LORA_150HZ</option></select></td><td>Pkt Rate</td></tr>
+              <tr><td><select><option selected>OFF</option><option>1:128</option><option>1:64</option></select></td><td>TLM Radio</td></tr>
+            </table></div>
+          </div>
+          <div class="bindbox" id="bindPhrasePanel">
+            <div class="bindrow">
+              <input id="bindPhraseSwitch" type="checkbox">
+              <label for="bindPhraseSwitch">Enable Bind phrase</label>
+            </div>
+          </div>
+          <div class="bindbox" id="bindPhraseEditor">
+            <div class="bindrow">
+              <input id="customBindPhraseInput" type="text" placeholder="input your custom binding phrase here">
+              <label class="uidlabel" id="UidBytesDisplay">input your custom binding phrase here</label>
+            </div>
+          </div>
+          <div class="uidbox" id="setExpresslrsUidPanel">
+            <div class="uidlabel">If use spi ELRS Receiver,Go to Betaflight CLI and enter the following commands.</div>
+            <div style="margin-top:8px"><input id="command_set_expresslrs_uid" class="uidcmd" type="text" readonly></div>
+            <div style="margin-top:8px"><input class="uidcmd" type="text" readonly value="save"></div>
+          </div>
+          <div class="boxtitle">MIXS</div>
+          <div class="mix"><div class="bars" id="mixBars"></div><div><table class="mix-table"><thead><tr><th>Channel</th><th>Input</th><th>Scale</th><th>Offset</th><th>Reverse</th></tr></thead><tbody id="mixTableBody"></tbody></table></div></div>
+          <div class="toolbar"><button id="refreshButton" class="btn secondary" type="button">Refresh</button><button id="saveButton" class="btn" type="button">Save and reboot</button></div>
+          <div id="actionStatus" class="action-status">Ready.</div>
+        </section>
+        <section class="page" data-page="joystick">
+          <div class="section">Joystick</div>
+          <div class="joy">
+            <div class="card"><div class="support" id="serialSupportPill"><span class="dot"></span><span id="serialSupportText">Checking Web Serial support</span></div><div class="sticks"><div><div>Roll / Pitch</div><div class="stick"><div class="knob" id="gimbalRight"></div></div></div><div><div>Throttle / Yaw</div><div class="stick"><div class="knob" id="gimbalLeft"></div></div></div></div></div>
+            <div class="card"><div class="metrics"><div class="metric">Roll<strong id="metricRoll">0</strong></div><div class="metric">Pitch<strong id="metricPitch">0</strong></div><div class="metric">Throttle<strong id="metricThrottle">0</strong></div><div class="metric">Yaw<strong id="metricYaw">0</strong></div><div class="metric">Link<strong id="metricLink">Waiting</strong></div><div class="metric">Last frame<strong id="metricFrame">Never</strong></div></div></div>
+          </div>
+        </section>
+        <section class="page" data-page="serial">
+          <div class="section">Serial Monitor</div>
+          <div class="panel"><div class="grid2"><div><label for="lineEnding">Line ending</label><select id="lineEnding"><option value="">None</option><option value="\n">LF</option><option value="\r\n">CRLF</option></select></div><div><label for="sendMode">Send mode</label><select id="sendMode"><option value="text">Text</option><option value="hex">Hex bytes</option></select></div></div><div style="margin-top:12px"><label for="sendBox">Manual send</label><textarea id="sendBox" placeholder="Type text or bytes like FF 03 FF 03 D5 01 FF 03 00 00 FF 07 FF 07 FF 07"></textarea></div><div class="toolbar" style="justify-content:flex-start"><button id="sendButton" class="btn" type="button" disabled>Send</button><button id="heartbeatButton" class="btn secondary" type="button" disabled>Start Heartbeat</button><button id="stopHeartbeatButton" class="btn secondary" type="button" disabled>Stop Heartbeat</button><button id="clearLogButton" class="btn secondary" type="button">Clear Log</button></div></div>
+          <div class="panel" style="margin-top:14px"><div class="serial-log" id="log"></div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="./libs/crypto-js.js"></script>
+  <script src="./webserial-radio.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
